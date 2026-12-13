@@ -98,6 +98,19 @@
 .art-profile .wp-flutter{transform-box:view-box;transform-origin:528px 384px;animation:wpFlutter-profile 4s ease-in-out infinite}
 .art-profile .wp-lamp{animation:wpLamp-profile 3s ease-in-out infinite}
 .art-profile .wp-curtain{transform-box:view-box;transform-origin:392px 66px;animation:wpCurtain-profile 6s ease-in-out infinite}
+.art-profile .wp-steam{opacity:0;animation:wpSteam-profile 3.6s ease-out infinite}
+.art-profile .wp-steam:nth-child(2){animation-delay:1.2s}
+.art-profile .wp-steam:nth-child(3){animation-delay:2.4s}
+.art-profile .wp-flame{transform-box:fill-box;transform-origin:50% 100%;animation:wpFlame-profile 1.7s ease-in-out infinite}
+.art-profile g:nth-of-type(2n)>.wp-flame{animation-duration:2.1s;animation-delay:-.6s}
+.art-profile .wp-halo{animation:wpHalo-profile 2.3s ease-in-out infinite}
+.art-profile .wp-cloud{animation:wpCloud-profile 18s ease-in-out infinite alternate}
+.art-profile .wp-mote{opacity:0;animation:wpMote-profile 10s linear infinite}
+@keyframes wpSteam-profile{0%{opacity:0;transform:translateY(8px) scaleX(1)}25%{opacity:.9}100%{opacity:0;transform:translateY(-30px) scaleX(1)}}
+@keyframes wpFlame-profile{0%,100%{transform:scale(1,1) skewX(0deg)}20%{transform:scale(.88,1.18) skewX(-5deg)}45%{transform:scale(1.12,.86) skewX(3deg)}65%{transform:scale(.92,1.1) skewX(-2deg)}85%{transform:scale(1.05,.95) skewX(3deg)}}
+@keyframes wpHalo-profile{0%,100%{opacity:.55}30%{opacity:.95}55%{opacity:.68}75%{opacity:1}}
+@keyframes wpCloud-profile{from{transform:translateX(-14px)}to{transform:translateX(42px)}}
+@keyframes wpMote-profile{0%{opacity:0;transform:translate(0,14px)}20%{opacity:.95}70%{opacity:.6}100%{opacity:0;transform:translate(18px,-56px)}}
 @keyframes wpFlutter-profile{0%,60%,100%{transform:rotate(0deg) skewX(0deg)}72%{transform:rotate(-5deg) skewX(-3deg)}82%{transform:rotate(-2deg) skewX(2deg)}90%{transform:rotate(-3.5deg) skewX(-1deg)}}
 @keyframes wpLamp-profile{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes wpCurtain-profile{0%,100%{transform:skewX(0deg)}50%{transform:skewX(-2.5deg)}}
