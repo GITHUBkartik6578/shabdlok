@@ -76,20 +76,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="pg-sec ab-lead" aria-labelledby="ab-lead">
-        <div className="pg-wrap ab-lead-row">
-          <div className="ab-lead-mark" aria-hidden="true">वि</div>
-          <div>
-            <p className="pg-kick-line ab-lead-kick">संपादकीय नेतृत्व</p>
-            <h2 id="ab-lead">श्री विनय मिश्र</h2>
-            <p className="ab-lead-role">प्रधान संपादक, शब्दलोक</p>
-            <p className="ab-lead-text">शब्दलोक की संपादकीय दिशा और साहित्यिक दृष्टि श्री विनय मिश्र के नेतृत्व में आकार लेती है। हर अंक और हर रचना उसी गरिमा और सावधानी से पाठकों तक पहुँचती है, जिसकी हिंदी साहित्य हक़दार है।</p>
-            <Link className="cta-btn cta-gold" href="/sampadkiya">संपादकीय पढ़ें <Arrow /></Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="pg-sec" aria-labelledby="ab-steps">
+      <section className="pg-sec pg-tint" aria-labelledby="ab-steps">
         <div className="pg-wrap">
           <SectionHead kicker="संपादकीय प्रक्रिया" title="रचना से प्रकाशन तक" id="ab-steps">
             <p>शब्दलोक पर कोई भी रचना स्वतः प्रकाशित नहीं होती। हर रचना इन सात चरणों से होकर पाठकों तक पहुँचती है।</p>
