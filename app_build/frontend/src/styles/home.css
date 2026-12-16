@@ -392,28 +392,131 @@
 
 /* ---------- footer ---------- */
 .site-footer {
-  background: var(--color-wine-night); color: var(--color-linen); border-top: 3px solid var(--color-gold);
-  padding-block: clamp(3.5rem, 6vw, 5rem) 1.75rem;
+  position: relative; isolation: isolate; overflow: hidden; color: var(--color-linen);
+  background:
+    radial-gradient(90% 70% at 85% -10%, color-mix(in srgb, var(--color-wine-bright) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-wine-dark) 0%, var(--color-wine-night) 60%, color-mix(in srgb, var(--color-wine-night) 62%, black) 100%);
+  padding-block: clamp(4rem, 7vw, 6rem) 0;
 }
-.footer-grid { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+/* the prismatic hairline along the top edge */
+.site-footer::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 4;
+  background: linear-gradient(90deg, var(--color-gold), var(--holo-rose), var(--holo-violet), var(--holo-teal), var(--color-gold-pale), var(--color-gold));
+  background-size: 300% 100%; animation: sfHolo 12s linear infinite;
+}
+.site-footer > * { position: relative; z-index: 2; }
+
+/* drifting aurora light: four soft blobs in gold, rose, violet and teal */
+.sf-aurora { position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; }
+.sf-aurora i { position: absolute; border-radius: 50%; mix-blend-mode: screen; will-change: transform; }
+.sf-aurora i:nth-child(1) { width: 52vw; height: 52vw; left: -14vw; top: -22vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-saffron-warm) 50%, transparent), transparent); animation: sfDriftA 22s ease-in-out infinite alternate; }
+.sf-aurora i:nth-child(2) { width: 44vw; height: 44vw; right: -10vw; top: -8vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--holo-rose) 42%, transparent), transparent); animation: sfDriftB 26s ease-in-out infinite alternate; }
+.sf-aurora i:nth-child(3) { width: 40vw; height: 40vw; left: 28vw; bottom: -24vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--holo-violet) 40%, transparent), transparent); animation: sfDriftC 30s ease-in-out infinite alternate; }
+.sf-aurora i:nth-child(4) { width: 34vw; height: 34vw; right: 4vw; bottom: -18vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--holo-teal) 30%, transparent), transparent); animation: sfDriftA 28s ease-in-out infinite alternate-reverse; }
+
+/* a faint gold lattice that fades out toward the edges */
+.sf-grid {
+  position: absolute !important; inset: 0; z-index: 0 !important; pointer-events: none; opacity: .55;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-gold-pale) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-gold-pale) 14%, transparent) 1px, transparent 1px);
+  background-size: 54px 54px;
+  -webkit-mask-image: radial-gradient(70% 80% at 50% 40%, #000 0%, transparent 100%); mask-image: radial-gradient(70% 80% at 50% 40%, #000 0%, transparent 100%);
+}
+
+.sf-mandala {
+  position: absolute !important; z-index: 0 !important; pointer-events: none; right: -11rem; top: -9rem; width: clamp(24rem, 44vw, 44rem); height: auto;
+  stroke: var(--color-gold-pale); opacity: .26; animation: sfSpin 160s linear infinite;
+}
+.sf-mandala circle[r="1"] { fill: var(--color-gold-pale); stroke: none; }
+
+.sf-sparks { position: absolute !important; inset: 0; z-index: 1 !important; pointer-events: none; overflow: hidden; }
+.sf-spark {
+  position: absolute; left: var(--x); bottom: -3rem; font-family: var(--font-display); font-size: var(--s); line-height: 1; opacity: 0;
+  color: var(--color-gold-pale); text-shadow: 0 0 14px color-mix(in srgb, var(--color-saffron-warm) 80%, transparent), 0 0 32px color-mix(in srgb, var(--holo-rose) 50%, transparent);
+  animation: sfRise var(--t) linear var(--d) infinite;
+}
+
+.footer-grid { display: grid; gap: clamp(1.25rem, 2.4vw, 2rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, .8fr); align-items: stretch; }
 .footer-logo { display: inline-block; text-decoration: none; }
-.footer-logo .sl-logo { width: clamp(180px, 22vw, 230px); }
-.footer-brand p { margin: 1.25rem 0 0; max-width: 26em; line-height: 1.85; color: var(--color-sandstone); }
-.footer-h { margin: 0 0 1rem; font-size: 1.2rem; color: var(--color-paper); }
-.footer-links { display: grid; gap: 0.25rem; }
-.footer-links a { display: inline-block; padding: 0.35rem 0; color: var(--color-linen); text-decoration: none; }
-.footer-links a:hover { color: var(--color-saffron-warm); }
-.footer-base { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid color-mix(in srgb, var(--color-saffron-warm) 30%, transparent); }
+.footer-logo .sl-logo { width: clamp(190px, 22vw, 250px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--color-saffron-warm) 45%, transparent)); }
+.footer-brand p { margin: 0; max-width: 26em; }
+.footer-tag { margin-top: 1.3rem !important; font-size: 1.125rem; line-height: 1.8; color: var(--color-linen); }
+.footer-motto {
+  margin-top: .9rem !important; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .01em;
+  background: linear-gradient(100deg, var(--color-gold-pale), var(--holo-rose), var(--holo-violet), var(--holo-teal), var(--color-gold-pale)); background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: sfHolo 9s linear infinite;
+}
+.footer-motto span { font-family: var(--font-body); font-size: .8em; opacity: .9; }
+.footer-cta {
+  display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.6rem; padding: .78rem 1.35rem; border-radius: 999px; text-decoration: none; font-weight: 700;
+  color: var(--color-wine-night); background: linear-gradient(110deg, var(--color-gold-pale), var(--color-saffron-warm), var(--color-gold-pale)); background-size: 220% 100%;
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--color-saffron-warm) 38%, transparent), inset 0 1px 0 color-mix(in srgb, white 55%, transparent);
+  transition: transform .25s ease, box-shadow .25s ease, background-position .6s ease;
+}
+.footer-cta svg { width: 1.15em; height: 1.15em; }
+.footer-cta:hover { transform: translateY(-2px); background-position: 100% 0; box-shadow: 0 12px 34px color-mix(in srgb, var(--color-saffron-warm) 55%, transparent), inset 0 1px 0 color-mix(in srgb, white 55%, transparent); }
+
+/* frosted panels with a slowly shifting prismatic edge */
+.footer-col {
+  position: relative; padding: 1.6rem 1.75rem 1.4rem; border-radius: 1.4rem;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--color-paper) 11%, transparent), color-mix(in srgb, var(--color-paper) 3%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: 0 18px 44px color-mix(in srgb, black 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-paper) 18%, transparent);
+}
+.footer-col::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(120deg, var(--color-gold-pale), var(--holo-rose), var(--holo-violet), var(--holo-teal), var(--color-gold-pale)); background-size: 300% 300%; animation: sfHolo 14s linear infinite; opacity: .6;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.footer-h {
+  position: relative; margin: 0 0 1.1rem; padding-bottom: .8rem; font-size: 1.25rem; color: var(--color-paper);
+}
+.footer-h::after { content: ''; position: absolute; left: 0; bottom: 0; width: 3.2rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--color-saffron-warm), var(--holo-rose), transparent); }
+.footer-links { display: grid; gap: .1rem; }
+.footer-links-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.2rem; }
+.footer-links a {
+  position: relative; display: inline-block; padding: .4rem 0 .4rem 0; color: var(--color-linen); text-decoration: none; transition: color .2s ease, transform .25s ease, padding-left .25s ease;
+}
+.footer-links a::before { content: '\2726'; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scale(.4); font-size: .7rem; color: var(--color-saffron-warm); opacity: 0; transition: opacity .25s ease, transform .25s ease; }
+.footer-links a:hover, .footer-links a:focus-visible { color: var(--color-gold-pale); padding-left: 1.15rem; text-shadow: 0 0 16px color-mix(in srgb, var(--color-saffron-warm) 55%, transparent); }
+.footer-links a:hover::before, .footer-links a:focus-visible::before { opacity: 1; transform: translateY(-50%) scale(1); }
+
+.footer-base { margin-top: clamp(2.2rem, 4vw, 3rem); padding-block: 1.3rem; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.footer-base::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--color-gold-soft), var(--holo-rose), var(--color-gold-soft), transparent); opacity: .6; }
 .footer-base p { margin: 0; max-width: none; font-size: var(--text-sm); color: var(--color-sandstone); }
-.footer-base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
-.footer-policy { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: var(--text-sm); }
-.footer-policy a { color: var(--color-linen); text-decoration: none; }
+.footer-policy { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; font-size: var(--text-sm); }
+.footer-policy a { color: var(--color-linen); text-decoration: none; transition: color .2s ease; }
 .footer-policy a:hover { color: var(--color-saffron-warm); }
-@media (max-width: 900px) {
+
+/* the name, watermarked across the base in shifting holographic light */
+.sf-mark {
+  margin: 0; padding: .06em 0 0; text-align: center; font-family: var(--font-display); font-size: clamp(4.5rem, 19vw, 18rem); line-height: 1.12; letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; height: .74em; user-select: none; pointer-events: none;
+  background: linear-gradient(100deg, var(--color-gold-pale), var(--holo-rose), var(--holo-violet), var(--holo-teal), var(--color-gold-pale), var(--color-saffron-warm), var(--color-gold-pale)); background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .3; animation: sfHolo 16s linear infinite;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent 100%); mask-image: linear-gradient(#000 35%, transparent 100%);
+}
+
+@media (max-width: 960px) {
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
+  .footer-col-wide { grid-column: 1 / -1; }
+  .sf-mandala { right: -14rem; top: -6rem; }
 }
-@media (max-width: 560px) { .footer-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .footer-links-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-base { justify-content: center; text-align: center; }
+  .footer-policy { justify-content: center; }
+}
+
+@keyframes sfHolo { to { background-position: 300% 0; } }
+@keyframes sfSpin { to { transform: rotate(360deg); } }
+@keyframes sfRise { 0% { transform: translateY(0) rotate(-8deg); opacity: 0; } 12% { opacity: .55; } 70% { opacity: .3; } 100% { transform: translateY(-640px) rotate(10deg); opacity: 0; } }
+@keyframes sfDriftA { from { transform: translate(0, 0) scale(1); } to { transform: translate(7vw, 5vw) scale(1.15); } }
+@keyframes sfDriftB { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-8vw, 4vw) scale(.9); } }
+@keyframes sfDriftC { from { transform: translate(0, 0) scale(.95); } to { transform: translate(-6vw, -5vw) scale(1.2); } }
 
 /* ---------- ambient motion (approved on the canvas, 2026-11-03) ----------
  * Small, slow loops on the decorative art only: the logo flame, birds, falling petals, river shimmer, sunlight

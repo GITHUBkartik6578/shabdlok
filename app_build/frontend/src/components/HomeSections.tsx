@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import type { AuthorCard, IssueCard } from '@/lib/api';
 import { AuthorFace } from './AuthorFace';
 import { dev } from './page/Blocks';
@@ -174,29 +175,68 @@ const FOOTER_GENRES: Array<{ label: string; type: string }> = [
   { label: 'लघुकथा', type: 'laghukatha' }, { label: 'संस्मरण', type: 'sansmaran' }, { label: 'निबंध', type: 'nibandh' },
 ];
 
+/** Letters that drift up through the footer like sparks: [glyph, left %, size rem, seconds, delay s]. */
+const FOOTER_SPARKS: Array<[string, number, number, number, number]> = [
+  ['अ', 6, 2.4, 19, 0], ['श', 14, 1.6, 23, 6], ['ब्', 23, 2.8, 21, 11], ['द', 31, 1.4, 17, 3], ['लो', 40, 2.2, 25, 9],
+  ['क', 49, 1.8, 20, 14], ['ग', 57, 2.6, 24, 2], ['कि', 65, 1.5, 18, 8], ['व', 73, 2.3, 22, 13], ['ल', 81, 1.7, 26, 5],
+  ['स', 88, 2.5, 20, 10], ['ना', 94, 1.5, 23, 16], ['ऋ', 36, 1.3, 27, 19], ['ह', 69, 1.3, 28, 21],
+];
+
+/** A slowly turning line mandala behind the footer: rings, a ring of petals and an inner lotus. */
+function FooterMandala() {
+  const petal = 'M0 -58 C13 -72 13 -86 0 -96 C-13 -86 -13 -72 0 -58Z';
+  const inner = 'M0 -30 C8 -38 8 -46 0 -54 C-8 -46 -8 -38 0 -30Z';
+  return (
+    <svg className="sf-mandala" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+      <g fill="none" strokeWidth=".55">
+        <circle r="99" strokeDasharray="1 3" />
+        <circle r="97" />
+        <circle r="56" />
+        <circle r="28" strokeDasharray="2 2" />
+        {Array.from({ length: 24 }, (_, i) => <path key={`p${i}`} d={petal} transform={`rotate(${i * 15})`} />)}
+        {Array.from({ length: 12 }, (_, i) => <path key={`i${i}`} d={inner} transform={`rotate(${i * 30 + 15})`} />)}
+        {Array.from({ length: 36 }, (_, i) => <circle key={`d${i}`} r="1" cx="0" cy="-92" transform={`rotate(${i * 10})`} />)}
+      </g>
+    </svg>
+  );
+}
+
 /**
- * Wine close. Contact details, social links and policy pages appear only once the owner supplies or approves
- * them (public_site_build, content_safety); the copyright line carries no year until the owner sets one.
+ * Wine close with a holographic shimmer: drifting aurora light, a turning mandala, letters rising like sparks,
+ * frosted link panels with a prismatic edge, and the name watermarked across the base. Everything decorative is
+ * aria-hidden and the global reduced-motion rule stills it. Contact details, social links and policy pages appear
+ * only once the owner supplies or approves them (public_site_build, content_safety); the copyright line carries
+ * no year until the owner sets one.
  */
 export function SiteFooter() {
   return (
     <footer className="site-footer">
+      <div className="sf-aurora" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="sf-grid" aria-hidden="true" />
+      <FooterMandala />
+      <div className="sf-sparks" aria-hidden="true">
+        {FOOTER_SPARKS.map(([glyph, x, size, secs, delay]) => (
+          <span key={glyph + x} className="sf-spark" style={{ '--x': `${x}%`, '--s': `${size}rem`, '--t': `${secs}s`, '--d': `-${delay}s` } as CSSProperties}>{glyph}</span>
+        ))}
+      </div>
       <div className="frame footer-grid">
         <div className="footer-brand">
           <Link className="footer-logo" href="/" aria-label="शब्दलोक — मुख्य पृष्ठ">
             <ShabdlokLogo tone="light" scope="ftr" />
           </Link>
-          <p>हिंदी साहित्य की समकालीन डिजिटल पत्रिका</p>
+          <p className="footer-tag">हिंदी साहित्य की समकालीन डिजिटल पत्रिका</p>
+          <p className="footer-motto"><span aria-hidden="true">✦</span> शब्दों का उजाला, विचारों का मंच <span aria-hidden="true">✦</span></p>
+          {isBuilt('/e-patrika') && <Link className="footer-cta" href="/e-patrika"><BookIcon /> ई-पत्रिका पढ़ें <Arrow /></Link>}
         </div>
-        <nav aria-label="त्वरित लिंक">
+        <nav className="footer-col footer-col-wide" aria-label="त्वरित लिंक">
           <h2 className="footer-h">त्वरित लिंक</h2>
-          <ul className="footer-links">
+          <ul className="footer-links footer-links-2">
             {FOOTER_LINKS.filter((l) => isBuilt(l.href)).map((l) => (
               <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
             ))}
           </ul>
         </nav>
-        <nav aria-label="साहित्य">
+        <nav className="footer-col" aria-label="साहित्य">
           <h2 className="footer-h">साहित्य</h2>
           <ul className="footer-links">
             {FOOTER_GENRES.map((g) => (
@@ -211,6 +251,7 @@ export function SiteFooter() {
         </nav>
         <p>© शब्दलोक | सर्वाधिकार सुरक्षित</p>
       </div>
+      <div className="sf-mark" aria-hidden="true">शब्दलोक</div>
     </footer>
   );
 }
