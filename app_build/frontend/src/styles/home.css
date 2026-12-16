@@ -396,7 +396,7 @@
   background:
     radial-gradient(90% 70% at 85% -10%, color-mix(in srgb, var(--color-wine-bright) 55%, transparent), transparent 70%),
     linear-gradient(180deg, var(--color-wine-dark) 0%, var(--color-wine-night) 60%, color-mix(in srgb, var(--color-wine-night) 62%, black) 100%);
-  padding-block: clamp(2.5rem, 4vw, 3.5rem) 0;
+  padding-block: clamp(1.75rem, 3vw, 2.5rem) 0;
 }
 /* the prismatic hairline along the top edge */
 .site-footer::before {
@@ -439,17 +439,20 @@
 
 .footer-grid { display: grid; gap: clamp(1.25rem, 2.4vw, 2rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, .8fr); align-items: stretch; }
 .footer-logo { display: inline-block; text-decoration: none; }
-.footer-logo .sl-logo { width: clamp(190px, 22vw, 250px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--color-saffron-warm) 45%, transparent)); }
+.footer-logo .sl-logo { width: clamp(150px, 17vw, 195px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--color-saffron-warm) 45%, transparent)); }
+.footer-brand { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; }
+.footer-brand > * { flex: 0 0 auto; }
+.footer-brand > .footer-logo, .footer-brand > .footer-tag, .footer-brand > .footer-motto { flex-basis: 100%; }
 .footer-brand p { margin: 0; max-width: 26em; }
-.footer-tag { margin-top: .9rem !important; font-size: 1.125rem; line-height: 1.8; color: var(--color-linen); }
+.footer-tag { margin-top: .6rem !important; font-size: 1.125rem; line-height: 1.8; color: var(--color-linen); }
 .footer-motto {
-  margin-top: .9rem !important; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .01em;
+  margin-top: .4rem !important; font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .01em;
   background: linear-gradient(100deg, var(--color-gold-pale), var(--holo-rose), var(--holo-violet), var(--holo-teal), var(--color-gold-pale)); background-size: 260% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: sfHolo 9s linear infinite;
 }
 .footer-motto span { font-family: var(--font-body); font-size: .8em; opacity: .9; }
 .footer-cta {
-  display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.1rem; padding: .65rem 1.25rem; border-radius: 999px; text-decoration: none; font-weight: 700;
+  display: inline-flex; align-items: center; gap: .6rem; margin-top: .7rem; padding: .5rem 1.1rem; border-radius: 999px; text-decoration: none; font-weight: 700;
   color: var(--color-wine-night); background: linear-gradient(110deg, var(--color-gold-pale), var(--color-saffron-warm), var(--color-gold-pale)); background-size: 220% 100%;
   box-shadow: 0 8px 26px color-mix(in srgb, var(--color-saffron-warm) 38%, transparent), inset 0 1px 0 color-mix(in srgb, white 55%, transparent);
   transition: transform .25s ease, box-shadow .25s ease, background-position .6s ease;
@@ -457,9 +460,9 @@
 .footer-cta svg { width: 1.15em; height: 1.15em; }
 .footer-cta:hover { transform: translateY(-2px); background-position: 100% 0; box-shadow: 0 12px 34px color-mix(in srgb, var(--color-saffron-warm) 55%, transparent), inset 0 1px 0 color-mix(in srgb, white 55%, transparent); }
 
-.footer-social { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+.footer-social { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0 0; padding: 0; list-style: none; }
 .footer-social a, .footer-social .social-soon {
-  position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--color-gold-pale); text-decoration: none;
+  position: relative; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; color: var(--color-gold-pale); text-decoration: none;
   background: linear-gradient(150deg, color-mix(in srgb, var(--color-paper) 14%, transparent), color-mix(in srgb, var(--color-paper) 4%, transparent));
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-pale) 45%, transparent), 0 6px 18px color-mix(in srgb, black 28%, transparent);
@@ -471,7 +474,7 @@
 
 /* frosted panels with a slowly shifting prismatic edge */
 .footer-col {
-  position: relative; padding: 1.2rem 1.5rem 1rem; border-radius: 1.4rem;
+  position: relative; padding: .9rem 1.25rem .7rem; border-radius: 1.4rem;
   background: linear-gradient(150deg, color-mix(in srgb, var(--color-paper) 11%, transparent), color-mix(in srgb, var(--color-paper) 3%, transparent));
   -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
   box-shadow: 0 18px 44px color-mix(in srgb, black 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-paper) 18%, transparent);
@@ -482,20 +485,20 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .footer-h {
-  position: relative; margin: 0 0 .8rem; padding-bottom: .65rem; font-size: 1.25rem; color: var(--color-paper);
+  position: relative; margin: 0 0 .5rem; padding-bottom: .5rem; font-size: 1.25rem; color: var(--color-paper);
 }
 .footer-h::after { content: ''; position: absolute; left: 0; bottom: 0; width: 3.2rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--color-saffron-warm), var(--holo-rose), transparent); }
 .footer-links { display: grid; gap: 0; }
 .footer-col:not(.footer-col-wide) .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.2rem; }
 .footer-links-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.2rem; }
 .footer-links a {
-  position: relative; display: inline-block; padding: .3rem 0; color: var(--color-linen); text-decoration: none; transition: color .2s ease, transform .25s ease, padding-left .25s ease;
+  position: relative; display: inline-block; padding: .18rem 0; color: var(--color-linen); text-decoration: none; transition: color .2s ease, transform .25s ease, padding-left .25s ease;
 }
 .footer-links a::before { content: '\2726'; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scale(.4); font-size: .7rem; color: var(--color-saffron-warm); opacity: 0; transition: opacity .25s ease, transform .25s ease; }
 .footer-links a:hover, .footer-links a:focus-visible { color: var(--color-gold-pale); padding-left: 1.15rem; text-shadow: 0 0 16px color-mix(in srgb, var(--color-saffron-warm) 55%, transparent); }
 .footer-links a:hover::before, .footer-links a:focus-visible::before { opacity: 1; transform: translateY(-50%) scale(1); }
 
-.footer-base { margin-top: clamp(1.5rem, 3vw, 2rem); padding-block: 1rem; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.footer-base { margin-top: clamp(1rem, 2vw, 1.4rem); padding-block: .8rem; position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
 .footer-base::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--color-gold-soft), var(--holo-rose), var(--color-gold-soft), transparent); opacity: .6; }
 .footer-base p { margin: 0; max-width: none; font-size: var(--text-sm); color: var(--color-sandstone); }
 .footer-policy { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; font-size: var(--text-sm); }
@@ -504,8 +507,8 @@
 
 /* the name, watermarked across the base in shifting holographic light */
 .sf-mark {
-  margin: 0; padding: .06em 0 0; text-align: center; font-family: var(--font-display); font-size: clamp(3rem, 9vw, 8rem); line-height: 1.45; letter-spacing: .02em;
-  white-space: nowrap; overflow: hidden; padding-bottom: .05em; margin-top: -.15em; user-select: none; pointer-events: none;
+  margin: 0; padding: .06em 0 0; text-align: center; font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1.4; letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; padding-bottom: .05em; margin-top: -.1em; user-select: none; pointer-events: none;
   background: linear-gradient(100deg, var(--color-gold-pale), var(--holo-rose), var(--holo-violet), var(--holo-teal), var(--color-gold-pale), var(--color-saffron-warm), var(--color-gold-pale)); background-size: 260% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .4; animation: sfHolo 16s linear infinite;
   -webkit-mask-image: linear-gradient(#000 70%, transparent 100%); mask-image: linear-gradient(#000 70%, transparent 100%);
