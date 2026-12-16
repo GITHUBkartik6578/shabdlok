@@ -15,6 +15,7 @@
     "reset-admin-password": "tsx scripts/reset-admin-password.ts",
     "seed:dev": "tsx scripts/seed-dev.ts",
     "import:sankalan": "tsx scripts/import-sankalan.ts",
+    "import:nibandh": "tsx scripts/import-nibandh.ts",
     "backup": "tsx scripts/backup.ts",
     "restore": "tsx scripts/restore.ts",
     "backup:drill": "tsx scripts/backup-drill.ts"
