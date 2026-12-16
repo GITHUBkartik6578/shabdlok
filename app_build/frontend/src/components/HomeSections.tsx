@@ -175,6 +175,37 @@ const FOOTER_GENRES: Array<{ label: string; type: string }> = [
   { label: 'लघुकथा', type: 'laghukatha' }, { label: 'संस्मरण', type: 'sansmaran' }, { label: 'निबंध', type: 'nibandh' },
 ];
 
+/**
+ * Social profiles. A link shows only once the owner supplies its address (empty = hidden), so the footer never
+ * carries a dead icon. Instagram is supplied; add the Facebook page and WhatsApp number/channel link when known.
+ */
+const SOCIAL_LINKS: Array<{ name: string; label: string; href: string }> = [
+  { name: 'instagram', label: 'शब्दलोक — इंस्टाग्राम', href: 'https://www.instagram.com/shabdlok5/' },
+  { name: 'facebook', label: 'शब्दलोक — फ़ेसबुक', href: '' },
+  { name: 'whatsapp', label: 'शब्दलोक — व्हाट्सऐप', href: '' },
+];
+
+function SocialIcon({ name }: { name: string }) {
+  const common = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false } as const;
+  if (name === 'instagram') {
+    return (
+      <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (name === 'facebook') {
+    return (
+      <svg {...common} fill="currentColor"><path d="M13.5 21v-8h2.7l.5-3.2h-3.2V7.8c0-.9.4-1.6 1.7-1.6h1.6V3.4c-.3 0-1.3-.2-2.4-.2-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5V13h2.8v8z" /></svg>
+    );
+  }
+  return (
+    <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 20l1.2-4.1A8 8 0 1 1 8.2 19z" /><path d="M9.2 8.6c.2 2.6 3.1 5.6 5.9 6l1-1.3-1.9-1-.8.7c-.9-.4-1.8-1.3-2.2-2.2l.7-.8-1-1.9z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /** Letters that drift up through the footer like sparks: [glyph, left %, size rem, seconds, delay s]. */
 const FOOTER_SPARKS: Array<[string, number, number, number, number]> = [
   ['अ', 6, 2.4, 19, 0], ['श', 14, 1.6, 23, 6], ['ब्', 23, 2.8, 21, 11], ['द', 31, 1.4, 17, 3], ['लो', 40, 2.2, 25, 9],
@@ -227,6 +258,15 @@ export function SiteFooter() {
           <p className="footer-tag">हिंदी साहित्य की समकालीन डिजिटल पत्रिका</p>
           <p className="footer-motto"><span aria-hidden="true">✦</span> शब्दों का उजाला, विचारों का मंच <span aria-hidden="true">✦</span></p>
           {isBuilt('/e-patrika') && <Link className="footer-cta" href="/e-patrika"><BookIcon /> ई-पत्रिका पढ़ें <Arrow /></Link>}
+          {SOCIAL_LINKS.some((l) => l.href) && (
+            <ul className="footer-social" aria-label="सोशल मीडिया">
+              {SOCIAL_LINKS.filter((l) => l.href).map((l) => (
+                <li key={l.name}>
+                  <a className={`social-${l.name}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}><SocialIcon name={l.name} /></a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <nav className="footer-col footer-col-wide" aria-label="त्वरित लिंक">
           <h2 className="footer-h">त्वरित लिंक</h2>
