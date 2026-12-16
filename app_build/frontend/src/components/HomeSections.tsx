@@ -176,8 +176,8 @@ const FOOTER_GENRES: Array<{ label: string; type: string }> = [
 ];
 
 /**
- * Social profiles. A link shows only once the owner supplies its address (empty = hidden), so the footer never
- * carries a dead icon. Instagram is supplied; add the Facebook page and WhatsApp number/channel link when known.
+ * Social profiles. An icon with no address yet (empty href) shows as a plain, unclickable mark, so the footer never
+ * carries a dead link. Instagram is supplied; put the Facebook page and WhatsApp link here once the owner sends them.
  */
 const SOCIAL_LINKS: Array<{ name: string; label: string; href: string }> = [
   { name: 'instagram', label: 'शब्दलोक — इंस्टाग्राम', href: 'https://www.instagram.com/shabdlok5/' },
@@ -258,15 +258,17 @@ export function SiteFooter() {
           <p className="footer-tag">हिंदी साहित्य की समकालीन डिजिटल पत्रिका</p>
           <p className="footer-motto"><span aria-hidden="true">✦</span> शब्दों का उजाला, विचारों का मंच <span aria-hidden="true">✦</span></p>
           {isBuilt('/e-patrika') && <Link className="footer-cta" href="/e-patrika"><BookIcon /> ई-पत्रिका पढ़ें <Arrow /></Link>}
-          {SOCIAL_LINKS.some((l) => l.href) && (
-            <ul className="footer-social" aria-label="सोशल मीडिया">
-              {SOCIAL_LINKS.filter((l) => l.href).map((l) => (
-                <li key={l.name}>
+          <ul className="footer-social" aria-label="सोशल मीडिया">
+            {SOCIAL_LINKS.map((l) => (
+              <li key={l.name}>
+                {l.href ? (
                   <a className={`social-${l.name}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.label} title={l.label}><SocialIcon name={l.name} /></a>
-                </li>
-              ))}
-            </ul>
-          )}
+                ) : (
+                  <span className={`social-${l.name} social-soon`} role="img" aria-label={`${l.label} (जल्द ही)`} title={`${l.label} — जल्द ही`}><SocialIcon name={l.name} /></span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
         <nav className="footer-col footer-col-wide" aria-label="त्वरित लिंक">
           <h2 className="footer-h">त्वरित लिंक</h2>
