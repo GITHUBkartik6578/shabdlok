@@ -31,7 +31,7 @@
     "express-session": "^1.19.0",
     "file-type": "^22.3.0",
     "helmet": "^8.3.0",
-    "mongoose": "^9.11.4",
+    "mongoose": "^9.13.6",
     "multer": "^2.5.0",
     "node-cron": "^4.6.0",
     "pino": "^10.4.0",
@@ -51,11 +51,16 @@
     "@types/sanitize-html": "^2.16.2",
     "@types/supertest": "^7.2.1",
     "eslint": "^9.39.5",
-    "mongodb-memory-server": "^11.3.0",
+    "mongodb-memory-server": "^12.1.0",
     "supertest": "^7.3.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
     "vitest": "^5.1.0"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.2.6"
+    }
   }
 }
