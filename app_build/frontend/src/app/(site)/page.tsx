@@ -13,7 +13,7 @@ export default async function HomePage() {
   const [{ blocks }, submit] = await Promise.all([api<{ blocks: HomeBlocks }>('/home'), getSubmissionConfig()]);
   const list = blocks.picks ?? blocks.latest ?? [];
   const works = list.map((c) => ({
-    slug: c.slug, title: c.title, type: typeLabel(c.type), author: c.authors.map((a) => a.name).join(', '), lines: c.lines,
+    slug: c.slug, title: c.title, type: typeLabel(c.type), author: c.authors.map((a) => a.name).join(', '), lines: c.lines, paid: c.paid, price_inr: c.price_inr,
   }));
   return (
     <>

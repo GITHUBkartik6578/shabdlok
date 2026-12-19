@@ -8,6 +8,8 @@ const optionalDays = z
     message: 'must be a positive whole number of days',
   });
 
+const optionalText = z.string().optional().transform((v) => v?.trim() || undefined);
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
@@ -33,6 +35,12 @@ const schema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   ERROR_MONITORING_DSN: z.string().optional(),
+  // Paid reading. All empty = payments off (paid works stay locked). Secrets are set in the host's env settings only.
+  RAZORPAY_KEY_ID: optionalText,
+  RAZORPAY_KEY_SECRET: optionalText,
+  RAZORPAY_WEBHOOK_SECRET: optionalText,
+  // "1" = pretend payments for trying the flow on this computer. Refused unless the site address is localhost.
+  PAYMENTS_MOCK: z.string().optional().transform((v) => v === '1'),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -48,6 +56,12 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   const env = result.data;
   const bad = env.ENABLED_ROLES.filter((r) => !ROLES.includes(r));
   if (bad.length > 0) throw new Error(`Invalid environment configuration:\n  - ENABLED_ROLES: unknown role(s) ${bad.join(', ')}`);
+  if (env.PAYMENTS_MOCK && (env.NODE_ENV === 'production' || !['localhost', '127.0.0.1'].includes(new URL(env.PUBLIC_BASE_URL).hostname))) {
+    throw new Error('Invalid environment configuration:\n  - PAYMENTS_MOCK: allowed only on localhost outside production');
+  }
+  if (Boolean(env.RAZORPAY_KEY_ID) !== Boolean(env.RAZORPAY_KEY_SECRET)) {
+    throw new Error('Invalid environment configuration:\n  - RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET: set both or neither');
+  }
   if (env.NODE_ENV === 'production') {
     if (!env.PUBLIC_BASE_URL.startsWith('https://')) {
       throw new Error('Invalid environment configuration:\n  - PUBLIC_BASE_URL: must be https in production');

@@ -15,6 +15,7 @@ const NAV: NavItem[] = [
   { label: 'E-magazine issues', href: '/admin/issues', show: (u) => can.editorUp(u.role) },
   { label: 'Submissions', href: '/admin/submissions', show: (u) => can.editorUp(u.role) },
   { label: 'Messages', href: '/admin/messages', show: (u) => can.editorUp(u.role) },
+  { label: 'Payments', href: '/admin/payments', show: (u) => can.admin(u.role) },
   { label: 'Media', href: '/admin/media', show: () => true },
   { label: 'Homepage', href: '/admin/homepage', show: (u) => can.chiefUp(u.role) },
   { label: 'Settings', href: '/admin/settings', show: (u) => can.admin(u.role) },

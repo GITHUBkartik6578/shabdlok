@@ -5,6 +5,8 @@ import type { Env } from '../config/env.js';
 import { notFound, validationFailed, zodToFields } from '../lib/errors.js';
 import { searchFolded } from '../lib/hindi.js';
 import { openingLines } from '../lib/content.js';
+import { paidPreview, publicExcerpt } from '../lib/paid.js';
+import { hasPurchased } from '../lib/reader.js';
 import { escapeRegex, inList, publishedFilter, regex } from '../lib/queries.js';
 import { authorCard, contentCard, contentFull, loadContext } from '../lib/serializers.js';
 import { SETTING_KEYS } from '../lib/settings.js';
@@ -21,9 +23,10 @@ import {
  * serializer; unknown and unpublished are indistinguishable (404).
  */
 
-const h = (fn: (req: Request) => Promise<unknown>): RequestHandler => async (req, res, next) => {
+const h = (fn: (req: Request) => Promise<unknown>, opts: { perReader?: boolean } = {}): RequestHandler => async (req, res, next) => {
   try {
-    res.setHeader('Cache-Control', 'no-cache'); // unpublish must take effect at once
+    // no-cache: unpublish must take effect at once. An answer that depends on who paid may not be stored at all.
+    res.setHeader('Cache-Control', opts.perReader ? 'private, no-store' : 'no-cache');
     res.json(await fn(req));
   } catch (err) {
     next(err);
@@ -112,8 +115,10 @@ export function createPublicRouter(env: Env): Router {
     const doc = await Content.findOne({ slug, ...publishedFilter() }).lean();
     if (!doc) throw notFound();
     const ctx = await loadContext([doc as unknown as Lean], mediaBase);
-    return contentFull(doc as unknown as Parameters<typeof contentFull>[0], ctx);
-  }));
+    const paid = Boolean((doc as unknown as { is_paid?: boolean }).is_paid);
+    const unlocked = paid && (await hasPurchased(req, (doc as unknown as Lean)._id));
+    return contentFull(doc as unknown as Parameters<typeof contentFull>[0], ctx, { unlocked });
+  }, { perReader: true }));
 
   // ---------- categories ----------
   r.get('/categories', h(async () => {
@@ -275,7 +280,9 @@ export function createPublicRouter(env: Env): Router {
     });
     const withLines = (d: Lean & { excerpt: string }) => ({
       ...contentCard(d, ctx),
-      lines: openingLines(d.body, d.body_format, d.excerpt),
+      lines: (d as Lean & { is_paid?: boolean }).is_paid
+        ? openingLines(paidPreview(d.body, d.body_format), d.body_format, publicExcerpt({ ...d, is_paid: true }))
+        : openingLines(d.body, d.body_format, d.excerpt),
     });
     const blocks: Record<string, unknown> = {};
     const issue = await currentIssueBlock(env);
@@ -311,7 +318,7 @@ export function createPublicRouter(env: Env): Router {
         allowPrivateMedia: true,
         signMedia: (key) => signMediaToken(key, mediaSecret),
       });
-      res.json({ ...contentFull(doc as unknown as Parameters<typeof contentFull>[0], ctx), preview: true, status: (doc as unknown as { status: string }).status });
+      res.json({ ...contentFull(doc as unknown as Parameters<typeof contentFull>[0], ctx, { unlocked: true }), preview: true, status: (doc as unknown as { status: string }).status });
     } catch (err) {
       next(err);
     }

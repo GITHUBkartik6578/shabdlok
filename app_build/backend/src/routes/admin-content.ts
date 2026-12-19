@@ -56,6 +56,7 @@ async function adminShape(c: Row) {
     cover: m ? { url: `/media/${m.storage_key}`, alt: m.alt_text, credit: m.credit ?? null } : null,
     seo_title: c.seo_title ?? null, seo_description: c.seo_description ?? null, canonical_url: c.canonical_url ?? null,
     lang_checked: c.lang_checked, proof_checked: c.proof_checked, final_approved: c.final_approved,
+    is_paid: Boolean(c.is_paid), price_inr: c.price_inr ?? null,
     featured: Boolean(c.featured), scheduled_at: c.scheduled_at ?? null, published_at: c.published_at ?? null,
     schedule_error: c.schedule_error ?? null, revision_no: c.revision_no, created_at: c.created_at, updated_at: c.updated_at,
   };
@@ -91,7 +92,7 @@ export function createAdminContentRouter(env: Env): Router {
     return {
       items: (rows as unknown as Row[]).map((c) => ({
         id: String(c._id), slug: c.slug, title: c.title, status: c.status, content_type: c.content_type,
-        category: catName.get(String(c.category_id)) ?? null, scheduled_at: c.scheduled_at ?? null,
+        category: catName.get(String(c.category_id)) ?? null, is_paid: Boolean(c.is_paid), price_inr: c.price_inr ?? null, scheduled_at: c.scheduled_at ?? null,
         published_at: c.published_at ?? null, schedule_error: c.schedule_error ?? null, revision_no: c.revision_no, updated_at: c.updated_at,
       })),
       page: q.page, page_size: q.page_size, total,

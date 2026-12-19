@@ -37,6 +37,8 @@ const contentSchema = new Schema(
     published_at: Date,
     unpublished_at: Date,
     archived_at: Date,
+    is_paid: { type: Boolean, default: false },
+    price_inr: { type: Number, min: 1, max: 10000 }, // whole rupees; only used when is_paid
     featured: { type: Boolean, default: false },
     feature_order: Number,
     seo_title: String,

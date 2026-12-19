@@ -101,6 +101,10 @@ export const limits = {
   // Per address, across all emails: stops one machine trying many accounts (password spraying).
   // The per-account limit below still applies to each email.
   loginIp: (scale = 1) => makeLimiter({ windowMs: 15 * 60_000, limit: 20 * scale }),
+  // Paid reading: orders and checks call the gateway; an access code must not be guessable by trying.
+  paymentOrders: (scale = 1) => makeLimiter({ windowMs: 15 * 60_000, limit: 20 * scale }),
+  paymentVerify: (scale = 1) => makeLimiter({ windowMs: 15 * 60_000, limit: 40 * scale }),
+  accessCode: (scale = 1) => makeLimiter({ windowMs: 15 * 60_000, limit: 10 * scale }),
   login: () =>
     makeLimiter({
       windowMs: 15 * 60_000,

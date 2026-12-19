@@ -9,6 +9,7 @@ import { getSubmissionConfig } from '@/lib/submission';
 import { SafeLink } from './SafeLink';
 import { ShabdlokLogo } from './ShabdlokLogo';
 import { Arrow, BookIcon, LotusRule, PenIcon } from './home/Ornament';
+import { PaidTag } from './parts';
 
 export type IssueSummary = IssueCard & { editorial_intro: string | null };
 
@@ -59,7 +60,7 @@ export function IssueShowcase({ issue }: { issue: IssueSummary }) {
   );
 }
 
-export interface WorkPick { slug: string; title: string; type: string; author: string; lines: string[] }
+export interface WorkPick { slug: string; title: string; type: string; author: string; lines: string[]; paid?: boolean; price_inr?: number | null }
 
 /** Selected (or latest) works as cards with their opening lines. Hidden when there are none. */
 export function FeaturedWorks({ works, heading }: { works: WorkPick[]; heading: string }) {
@@ -79,6 +80,7 @@ export function FeaturedWorks({ works, heading }: { works: WorkPick[]; heading: 
                 </div>
                 <div className="work-body">
                   <span className="work-type">{w.type}</span>
+                  <PaidTag c={w} />
                   <h3 className="work-title"><Link href={`/rachna/${w.slug}`}>{w.title}</Link></h3>
                   {w.author && <p className="work-author">{w.author}</p>}
                   {w.lines.length > 0 && <p className="work-lines">{w.lines.slice(0, 3).join(' / ')}</p>}
