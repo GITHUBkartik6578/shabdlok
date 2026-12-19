@@ -2,6 +2,7 @@ import mongoose, { type ClientSession, type Types } from 'mongoose';
 import { z } from 'zod';
 import { AppError, forbidden, notFound, validationFailed } from '../lib/errors.js';
 import { buildContentSearchFields } from '../lib/content.js';
+import { DEFAULT_PRICE_INR, publicExcerpt, searchableBody } from '../lib/paid.js';
 import { hasForbiddenControlChars, toStoredText } from '../lib/hindi.js';
 import { stripHtml } from '../lib/sanitize.js';
 import { SLUG_PATTERN, uniqueSlug } from '../lib/slug.js';
@@ -42,6 +43,8 @@ export const contentFields = z.object({
   lang_checked: z.boolean(),
   proof_checked: z.boolean(),
   final_approved: z.boolean(),
+  is_paid: z.boolean(),
+  price_inr: z.number().int().min(1).max(10000).nullable(),
 });
 export const createContentInput = contentFields.partial().required({
   title: true, content_type: true, body: true, body_format: true, excerpt: true, category_id: true,
@@ -135,15 +138,17 @@ function checkFlagPermissions(input: ContentInput, role: Role | 'system') {
   if (role === 'system') return;
   if ((input.lang_checked !== undefined || input.proof_checked !== undefined) && !canSetLangProof(role)) throw forbidden();
   if (input.final_approved !== undefined && !canSetFinalApproval(role)) throw forbidden();
+  // Selling is a business decision, made by the same people who give final approval.
+  if ((input.is_paid !== undefined || input.price_inr !== undefined) && !canSetFinalApproval(role)) throw forbidden();
 }
 
-async function searchFieldsFor(c: { title: string; excerpt: string; body: string; category_id: Types.ObjectId; credits: Array<{ author_id: Types.ObjectId }> }) {
+async function searchFieldsFor(c: { title: string; excerpt: string; body: string; body_format: 'verse' | 'prose'; is_paid?: boolean; category_id: Types.ObjectId; credits: Array<{ author_id: Types.ObjectId }> }) {
   const [cat, authors] = await Promise.all([
     Category.findById(c.category_id).select('name').lean(),
     Author.find({ _id: mongoose.trusted({ $in: c.credits.map((x) => x.author_id) }) as never }).select('name').lean(),
   ]);
   return buildContentSearchFields({
-    title: c.title, excerpt: c.excerpt, body: c.body,
+    title: c.title, excerpt: publicExcerpt(c), body: searchableBody(c),
     authorNames: (authors as unknown as Array<{ name: string }>).map((a) => a.name),
     categoryName: (cat as unknown as { name?: string } | null)?.name,
   });
@@ -155,6 +160,7 @@ export async function createContent(raw: z.infer<typeof createContentInput>, act
   checkFlagPermissions(input, role);
   cleanBody(input);
   await checkRefs(input);
+  if (input.is_paid) input.price_inr ??= DEFAULT_PRICE_INR;
   const slug =
     input.slug ?? (await uniqueSlug(async (s) => Boolean(await Content.exists({ slug: s })) || Boolean(await SlugRedirect.exists({ old_slug: s })), '', 'rachna'));
   if (input.slug && ((await Content.exists({ slug })) || (await SlugRedirect.exists({ old_slug: slug })))) {
@@ -197,6 +203,10 @@ export async function updateContent(
     if (taken || (redirected && !ownRedirect)) {
       throw validationFailed([{ field: 'slug', code: 'slug_taken', message_hi: 'यह पता पहले से उपयोग में है' }]);
     }
+  }
+  // A paid work always has a price.
+  if ((input.is_paid ?? current.is_paid) && (input.price_inr === null || (input.price_inr === undefined && !current.price_inr))) {
+    input.price_inr = DEFAULT_PRICE_INR;
   }
   const merged = { ...current, ...input } as Rec;
   const search = await searchFieldsFor(merged);

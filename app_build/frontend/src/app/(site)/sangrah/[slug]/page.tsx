@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { apiOrNull, type Card } from '@/lib/api';
 import { typeLabel } from '@/lib/format';
 import { absUrl } from '@/lib/site';
-import { AuthorLinks } from '@/components/parts';
+import { AuthorLinks, PaidTag } from '@/components/parts';
 import { dev, EmptyBox, InviteBand } from '@/components/page/Blocks';
 import { GoldBand, PageHero } from '@/components/page/PageHero';
 
@@ -50,7 +50,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
                   <li key={it.slug}>
                     <span className="pg-medal pg-medal-sm" aria-hidden="true">{dev(i + 1)}</span>
                     <div>
-                      <p className="ct-index-meta"><span className="pg-tag">{typeLabel(it.type)}</span>{it.authors.length > 0 && <span className="ct-index-author"><AuthorLinks authors={it.authors} /></span>}</p>
+                      <p className="ct-index-meta"><span className="pg-tag">{typeLabel(it.type)}</span><PaidTag c={it} />{it.authors.length > 0 && <span className="ct-index-author"><AuthorLinks authors={it.authors} /></span>}</p>
                       <h3><Link href={`/rachna/${it.slug}`}>{it.title}</Link></h3>
                       <p className="ct-index-excerpt">{it.excerpt}</p>
                     </div>

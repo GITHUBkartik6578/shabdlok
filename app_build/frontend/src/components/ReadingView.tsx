@@ -7,13 +7,14 @@ import { Arrow } from '@/components/home/Ornament';
 import { dev, SectionHead } from '@/components/page/Blocks';
 import { GoldBand, PageHero } from '@/components/page/PageHero';
 import { ReadingSheet, ShareTools } from './ReadingTools';
+import { Paywall } from './Paywall';
 
 /** The reading page body, shared by the public address and the signed preview. */
 interface IssueNav { issue: { slug: string; title: string }; prev: Card | null; next: Card | null }
 
 const minutes = (body: string) => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 180));
 
-export async function ReadingView({ c, preview = false, issueNav = null }: { c: Full; preview?: boolean; issueNav?: IssueNav | null }) {
+export async function ReadingView({ c, preview = false, issueNav = null, accessCode = null }: { c: Full; preview?: boolean; issueNav?: IssueNav | null; accessCode?: string | null }) {
   const date = formatDate(c.published_at);
   const ld = {
     '@context': 'https://schema.org', '@type': 'Article', headline: c.title, inLanguage: 'hi',
@@ -21,6 +22,7 @@ export async function ReadingView({ c, preview = false, issueNav = null }: { c: 
     author: c.authors.map((a) => ({ '@type': 'Person', name: a.name })),
     mainEntityOfPage: absUrl(`/rachna/${c.slug}`),
     ...(c.cover ? { image: absUrl(c.cover.url) } : {}),
+    ...(c.paid ? { isAccessibleForFree: false } : {}),
   };
   const lead = c.authors.find((a) => a.slug);
   const [author, related] = await Promise.all([
@@ -30,7 +32,7 @@ export async function ReadingView({ c, preview = false, issueNav = null }: { c: 
       : [],
   ]);
   const names = c.authors.map((a) => a.name).join(', ');
-  const read = `${dev(minutes(c.body))} मिनट`;
+  const read = `${dev(c.read_minutes ?? minutes(c.body))} मिनट`;
   return (
     <article className="reading">
       {!preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
@@ -89,9 +91,25 @@ export async function ReadingView({ c, preview = false, issueNav = null }: { c: 
             </svg>
             <h2 className="rd-title">{c.title}</h2>
             <Body body={c.body} format={c.body_format} />
-            <svg className="rd-end" width="120" height="20" viewBox="0 0 120 20" aria-hidden="true"><g className="ornament-fill"><path d="M60 2 L67 10 L60 18 L53 10Z" /><circle cx="38" cy="10" r="3" /><circle cx="82" cy="10" r="3" /><circle cx="22" cy="10" r="2" /><circle cx="98" cy="10" r="2" /></g></svg>
-            {names && <p className="rd-sign">— {names}</p>}
+            {c.locked && !preview ? (
+              <Paywall slug={c.slug} price={c.price_inr ?? 0} />
+            ) : (
+              <>
+                <svg className="rd-end" width="120" height="20" viewBox="0 0 120 20" aria-hidden="true"><g className="ornament-fill"><path d="M60 2 L67 10 L60 18 L53 10Z" /><circle cx="38" cy="10" r="3" /><circle cx="82" cy="10" r="3" /><circle cx="22" cy="10" r="2" /><circle cx="98" cy="10" r="2" /></g></svg>
+                {names && <p className="rd-sign">— {names}</p>}
+              </>
+            )}
           </ReadingSheet>
+
+          {accessCode && (
+            <div className="pg-note rd-notes pw-code">
+              <span>
+                <strong>आपका एक्सेस कोड:</strong> <code>{accessCode}</code>
+                <br />
+                इसे लिखकर रख लें। दूसरे फ़ोन या कंप्यूटर पर किसी सशुल्क रचना के नीचे यह कोड डालकर अपनी ख़रीदी रचनाएँ खोल सकते हैं।
+              </span>
+            </div>
+          )}
 
           {(c.source_note || c.translator_note) && (
             <div className="pg-note rd-notes">

@@ -460,6 +460,22 @@ a.sg-book:hover { transform: translateY(-4px) rotate(-0.6deg); box-shadow: var(-
 .rd-prose .body { text-align: left; line-height: 2.05; }
 .rd-sheet .body p { margin: 0 0 1.4em; max-width: none; }
 .rd-end { display: block; margin: 2.1rem auto 0; }
+/* paid works: the card mark and the box under the free opening */
+.wk-paid { margin-left: auto; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--color-gold-pale); color: var(--color-wine-dark); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.pw { max-width: 34rem; margin: 2rem auto 0; padding: 1.75rem 1.25rem; text-align: center; border-radius: 16px; background: var(--color-note-bg); border: 1px solid var(--color-gold-pale); color: var(--color-wine-dark); }
+.pw p { margin: 0 0 0.75rem; max-width: none; }
+.pw-kick { font-size: 0.85rem; font-weight: 700; color: var(--color-gold); }
+.pw-title { font-size: 1.35rem; font-weight: 700; }
+.pw-note { font-size: 0.95rem; color: var(--color-muted-warm); }
+.pw .cta-btn { border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+.pw .cta-btn:disabled { opacity: 0.6; cursor: wait; }
+.pw-test { margin-top: 0.5rem; padding: 1rem; border: 2px dashed var(--color-gold); border-radius: 12px; }
+.pw .pw-err { margin-top: 0.75rem; color: var(--color-err-ink); font-weight: 700; }
+.pw-restore { margin-top: 1.25rem; font-size: 0.95rem; }
+.pw-restore summary { cursor: pointer; }
+.pw-restore form { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.pw-restore input { min-height: 44px; width: 16rem; max-width: 100%; padding: 0 0.75rem; border-radius: 10px; border: 1px solid var(--color-field-line); background: var(--color-field); color: var(--color-ink); font: inherit; text-transform: uppercase; }
+.pw-code code { font-size: 1.1rem; font-weight: 700; user-select: all; }
 .rd-sign { margin: 1.1rem 0 0; font-family: var(--font-reading); font-size: 1.125rem; font-weight: 700; color: var(--rd-head); max-width: none; }
 .rd-verse .rd-sign { text-align: center; }
 .rd-prose .rd-sign { text-align: right; }

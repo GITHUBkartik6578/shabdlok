@@ -53,3 +53,12 @@ If time runs out, cut P1 first (related works, previous/next issue, FAQ, 2FA, RS
 
 ## 9. Open
 Hosting provider and region, domain and DNS owner, error-monitoring vendor, object storage vs local volume (spike), RPO/RTO.
+
+## 10. Paid reading (Razorpay)
+Owner decisions (2026-12-13): Razorpay; each work bought separately; Rs 29 by default (editable per work); no reader login, an access code instead.
+- API environment: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. Set them only in the host's secret store. Without keys, paid works stay locked and cannot be bought. Never set `PAYMENTS_MOCK` on a hosted site.
+- Razorpay dashboard: keep automatic capture on; add a webhook to `https://<site>/api/v1/payments/webhook` for `payment.captured`, `order.paid` and `refund.processed`, with the same secret.
+- Try with `rzp_test_` keys first. Live keys need the owner's KYC, and Razorpay asks for published terms, privacy, refund and contact pages.
+- A full refund made in Razorpay closes the reader's access. A lost access code is replaced from Admin > Payments.
+- The webhook passes through the Next.js `/api` rewrite; check it once on the real host (the signature covers the exact bytes).
+

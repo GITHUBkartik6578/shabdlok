@@ -16,6 +16,8 @@ import { createAdminStructureRouter } from './routes/admin-structure.js';
 import { createMediaRouter } from './routes/media.js';
 import { createAdminIssuesRouter, createPublicIssuesRouter } from './routes/issues.js';
 import { createPublicRouter } from './routes/public.js';
+import { createPaymentsRouter, createWebhookHandler } from './routes/payments.js';
+import { createAdminPaymentsRouter } from './routes/admin-payments.js';
 import { createAdminSubmissionsRouter } from './routes/admin-submissions.js';
 import { createSubmissionRouter } from './routes/submissions.js';
 
@@ -85,6 +87,9 @@ export function createApp(env: Env): Express {
     }),
   );
 
+  // Before the JSON parser and the Origin check on purpose (routes/payments.ts).
+  app.post('/api/v1/payments/webhook', limits.publicGeneral(env.RATE_LIMIT_SCALE), ...createWebhookHandler(env));
+
   app.use(express.json({ limit: '100kb' }));
 
   app.use(originCheck(env));
@@ -97,6 +102,7 @@ export function createApp(env: Env): Express {
   api.use(createPublicRouter(env));
   api.use(createPublicIssuesRouter(env));
   api.use(createSubmissionRouter(env));
+  api.use(createPaymentsRouter(env));
   api.use('/admin/auth', createAuthRouter(env));
   api.use('/admin/media', createMediaRouter(env));
   // These two apply their own auth to everything under /admin, so they come after auth and media.
@@ -104,6 +110,7 @@ export function createApp(env: Env): Express {
   api.use('/admin', createAdminStructureRouter(env));
   api.use('/admin', createAdminSubmissionsRouter(env));
   api.use('/admin', createAdminIssuesRouter(env));
+  api.use('/admin', createAdminPaymentsRouter(env));
   app.use('/api/v1', limits.publicGeneral(env.RATE_LIMIT_SCALE), api);
 
   app.use(notFoundHandler);

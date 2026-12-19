@@ -1,6 +1,7 @@
 import type { Types } from 'mongoose';
 import { Author, Category, MediaAsset } from '../models/index.js';
 import { inList } from './queries.js';
+import { paidPreview, publicExcerpt, readMinutes } from './paid.js';
 
 /**
  * Public serializers are explicit allow-lists (spec_contract skill, docs/data-model.md §3).
@@ -87,7 +88,13 @@ interface ContentLike {
   credits: Array<{ author_id: Types.ObjectId; role?: string }>;
   cover_media_id?: Types.ObjectId | null;
   published_at?: Date | null;
+  body?: string;
+  body_format?: string;
+  is_paid?: boolean | null;
+  price_inr?: number | null;
 }
+
+const verseOrProse = (f?: string) => (f === 'verse' ? 'verse' : 'prose');
 
 export function authorRefs(ctx: Ctx, credits: ContentLike['credits']): PublicAuthorRef[] {
   return credits.flatMap((cr) => {
@@ -103,7 +110,9 @@ export function contentCard(c: ContentLike, ctx: Ctx) {
   return {
     slug: c.slug,
     title: c.title,
-    excerpt: c.excerpt,
+    excerpt: c.is_paid ? publicExcerpt({ excerpt: c.excerpt, body: c.body ?? '', body_format: verseOrProse(c.body_format), is_paid: true }) : c.excerpt,
+    paid: Boolean(c.is_paid),
+    price_inr: c.is_paid ? (c.price_inr ?? null) : null,
     type: c.content_type,
     category: cat ? { slug: cat.slug, name: cat.name } : null,
     authors: authorRefs(ctx, c.credits),
@@ -122,15 +131,22 @@ export function contentFull(
     seo_description?: string | null;
   },
   ctx: Ctx,
+  /** A paid work is sent whole only when the caller has checked that this visitor may read it. */
+  opts: { unlocked?: boolean } = {},
 ) {
+  const locked = Boolean(c.is_paid) && !opts.unlocked;
+  // Editor-written, but never allowed to carry most of a paid work into page metadata.
+  const seoLeaks = Boolean(c.is_paid) && [...(c.seo_description ?? '')].length > [...c.body].length * 0.4;
   return {
     ...contentCard(c, ctx),
-    body: c.body,
+    locked,
+    read_minutes: readMinutes(c.body),
+    body: locked ? paidPreview(c.body, verseOrProse(c.body_format)) : c.body,
     body_format: c.body_format,
     source_note: c.source_note ?? null,
     translator_note: c.translator_note ?? null,
     seo_title: c.seo_title ?? null,
-    seo_description: c.seo_description ?? null,
+    seo_description: seoLeaks ? null : (c.seo_description ?? null),
   };
 }
 

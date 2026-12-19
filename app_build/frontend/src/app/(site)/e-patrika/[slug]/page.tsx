@@ -5,7 +5,7 @@ import { apiOrNull, type Card, type IssueFull } from '@/lib/api';
 import { formatDate, typeLabel } from '@/lib/format';
 import { absUrl, jsonLd } from '@/lib/site';
 import { getSubmissionConfig } from '@/lib/submission';
-import { AuthorLinks } from '@/components/parts';
+import { AuthorLinks, PaidTag } from '@/components/parts';
 import { Arrow, PenIcon } from '@/components/home/Ornament';
 import { dev, EmptyBox, InviteBand, ListIcon, SectionHead } from '@/components/page/Blocks';
 import { IssueCover } from '@/components/page/IssueCover';
@@ -106,7 +106,7 @@ export default async function IssuePage({ params }: { params: Promise<{ slug: st
                         <span className="pg-medal pg-medal-sm" aria-hidden="true">{dev(++n)}</span>
                         <div>
                           <h3><Link href={link(it.content)}>{it.content.title}</Link></h3>
-                          <p className="ct-index-meta"><span className="pg-tag">{typeLabel(it.content.type)}</span>{it.content.authors.length > 0 && <span className="ct-index-author"><AuthorLinks authors={it.content.authors} /></span>}</p>
+                          <p className="ct-index-meta"><span className="pg-tag">{typeLabel(it.content.type)}</span><PaidTag c={it.content} />{it.content.authors.length > 0 && <span className="ct-index-author"><AuthorLinks authors={it.content.authors} /></span>}</p>
                           <p className="ct-index-excerpt">{it.content.excerpt}</p>
                         </div>
                       </li>

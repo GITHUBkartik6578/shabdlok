@@ -7,7 +7,9 @@ Every P0 requirement maps to at least one test in `test-plan.md`.
 ## 1. Scope
 
 **In:** Hindi (Devanagari) public reading site; admin CMS; public writer submissions via form (no writer accounts, every submission reviewed); e-magazine as readable web articles.
-**Out at launch (not approved):** reader accounts, payments, donations, comments, ratings, favourites, social feeds, membership button (D-23), newsletter (D-24), event registration/competitions/Zoom (D-25), reader counters and rankings (D-30), PDF reader or scans (D-08), maps, contact attachments, writer dashboard.
+**Paid reading (approved 2026-12-13, see deployment.md section 10):** selected works are paid, per work, through Razorpay; no reader accounts.
+
+**Out at launch (not approved):** reader accounts, donations, comments, ratings, favourites, social feeds, membership button (D-23), newsletter (D-24), event registration/competitions/Zoom (D-25), reader counters and rankings (D-30), PDF reader or scans (D-08), maps, contact attachments, writer dashboard.
 **Stack:** MERN with Next.js (D-07; ADR 0001 Proposed).
 
 ## 2. Functional requirements

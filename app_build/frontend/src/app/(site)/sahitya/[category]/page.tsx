@@ -6,7 +6,7 @@ import { formatDate, TYPE_LABEL, typeLabel } from '@/lib/format';
 import { absUrl, HIDDEN_CATEGORIES } from '@/lib/site';
 import { getSubmissionConfig } from '@/lib/submission';
 import { ABOUT } from '@/content/pages';
-import { AuthorLinks, Pagination } from '@/components/parts';
+import { AuthorLinks, Pagination, PaidTag } from '@/components/parts';
 import { LiteraryCategories } from '@/components/home/LiteraryCategories';
 import { Arrow, PenIcon } from '@/components/home/Ornament';
 import { dev, EmptyBox, InviteBand, SectionHead } from '@/components/page/Blocks';
@@ -102,7 +102,7 @@ export default async function CategoryPage({
                 </p>
                 <Link className="cta-btn cta-gold" href={`/rachna/${featured.slug}`}>पूरी रचना पढ़ें <Arrow /></Link>
               </div>
-              <div className="pg-sheet ct-feature-text"><p>{featured.excerpt}</p></div>
+              <div className="pg-sheet ct-feature-text"><p>{featured.excerpt}</p><PaidTag c={featured} /></div>
             </article>
           </div>
         </section>
@@ -130,6 +130,7 @@ export default async function CategoryPage({
                       <p className="ct-index-excerpt">{w.excerpt}</p>
                       <p className="ct-index-meta">
                         <span className="pg-tag">{typeLabel(w.type)}</span>
+                        <PaidTag c={w} />
                         {w.published_at && <span>{formatDate(w.published_at)}</span>}
                         <Link href={`/rachna/${w.slug}`} aria-label={`${w.title} पढ़ें`}>पढ़ें →</Link>
                       </p>

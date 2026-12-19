@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { apiOrNull, type Card, type Full } from '@/lib/api';
+import { apiOrNull, readerCode, type Card, type Full } from '@/lib/api';
 import { absUrl } from '@/lib/site';
 import { ReadingView } from '@/components/ReadingView';
 
 async function load(slug: string) {
-  const c = await apiOrNull<Full>(`/contents/${encodeURIComponent(slug)}`);
+  const c = await apiOrNull<Full>(`/contents/${encodeURIComponent(slug)}`, { asReader: true });
   if (c) return c;
   // A renamed slug redirects permanently to the new address; an unknown or unpublished one is a real 404.
   const red = await apiOrNull<{ slug: string }>(`/redirects/content/${encodeURIComponent(slug)}`);
@@ -36,5 +36,7 @@ export default async function CreationPage({ params, searchParams }: { params: P
   if (!c) notFound();
   // Reading through an issue shows where you are in it; a wrong or unrelated issue is simply ignored.
   const nav = issue && /^[a-z0-9-]{1,160}$/.test(issue) ? await apiOrNull<Neighbors>(`/issues/${issue}/neighbors/${encodeURIComponent(slug)}`).catch(() => null) : null;
-  return <ReadingView c={c} issueNav={nav} />;
+  // Shown to a buyer so the same purchase can be opened on another device.
+  const accessCode = c.paid && !c.locked ? await readerCode() : null;
+  return <ReadingView c={c} issueNav={nav} accessCode={accessCode} />;
 }

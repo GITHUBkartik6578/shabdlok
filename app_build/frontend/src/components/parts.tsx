@@ -28,6 +28,11 @@ export function Picture({ cover, sizes, priority = false }: { cover: Cover; size
   );
 }
 
+/** Says before the click that reading the whole piece costs money. Nothing for a free piece. */
+export function PaidTag({ c }: { c: { paid?: boolean; price_inr?: number | null } }) {
+  return c.paid ? <span className="wk-paid">सशुल्क{c.price_inr ? ` ₹${c.price_inr}` : ''}</span> : null;
+}
+
 export function AuthorLinks({ authors }: { authors: AuthorRef[] }) {
   return (
     <>
@@ -49,6 +54,7 @@ export function ContentCard({ c, priority = false, level = 2 }: { c: Card; prior
     <article className="wk">
       <div className="wk-band">
         <span className="wk-type"><span className="wk-mark" aria-hidden="true">{typeLetter(c.type)}</span>{typeLabel(c.type)}</span>
+        <PaidTag c={c} />
         {date && <span className="wk-date">{date}</span>}
       </div>
       {c.cover && (

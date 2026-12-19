@@ -10,12 +10,13 @@ interface Doc {
   id: string; slug: string; title: string; status: string; content_type: string; body: string; body_format: 'verse' | 'prose'; excerpt: string;
   category_id: string; credits: Credit[]; source_note: string | null; translator_note: string | null; rights_note: string | null;
   cover_media_id: string | null; seo_title: string | null; seo_description: string | null; lang_checked: boolean; proof_checked: boolean;
-  final_approved: boolean; scheduled_at: string | null; published_at: string | null; schedule_error: string | null; revision_no: number;
+  final_approved: boolean; is_paid: boolean; price_inr: number | null; scheduled_at: string | null; published_at: string | null; schedule_error: string | null; revision_no: number;
 }
 interface Form {
   title: string; slug: string; content_type: string; body_format: 'verse' | 'prose'; category_id: string; excerpt: string; body: string;
   credits: Credit[]; source_note: string; translator_note: string; rights_note: string; cover_media_id: string;
   seo_title: string; seo_description: string; lang_checked: boolean; proof_checked: boolean; final_approved: boolean;
+  is_paid: boolean; price_inr: string;
 }
 interface Option { id: string; name: string }
 interface MediaOpt { id: string; alt_text: string; width: number; height: number; url: string }
@@ -24,7 +25,7 @@ interface Rev { revision_no: number; created_at: string; note: string | null; ti
 const EMPTY: Form = {
   title: '', slug: '', content_type: 'kavita', body_format: 'verse', category_id: '', excerpt: '', body: '', credits: [],
   source_note: '', translator_note: '', rights_note: '', cover_media_id: '', seo_title: '', seo_description: '',
-  lang_checked: false, proof_checked: false, final_approved: false,
+  lang_checked: false, proof_checked: false, final_approved: false, is_paid: false, price_inr: '29',
 };
 
 const toForm = (d: Doc): Form => ({
@@ -32,6 +33,7 @@ const toForm = (d: Doc): Form => ({
   body: d.body, credits: d.credits, source_note: d.source_note ?? '', translator_note: d.translator_note ?? '', rights_note: d.rights_note ?? '',
   cover_media_id: d.cover_media_id ?? '', seo_title: d.seo_title ?? '', seo_description: d.seo_description ?? '',
   lang_checked: d.lang_checked, proof_checked: d.proof_checked, final_approved: d.final_approved,
+  is_paid: d.is_paid, price_inr: String(d.price_inr ?? 29),
 });
 
 /** Workflow buttons per status. The server enforces the same table; this only hides what a role cannot do. */
@@ -133,7 +135,11 @@ export function ContentEditor({ id }: { id?: string }) {
     };
     if (form.slug && form.slug !== saved.slug) p.slug = form.slug;
     if (can.editorUp(user.role)) { p.lang_checked = form.lang_checked; p.proof_checked = form.proof_checked; }
-    if (can.chiefUp(user.role)) p.final_approved = form.final_approved;
+    if (can.chiefUp(user.role)) {
+      p.final_approved = form.final_approved;
+      p.is_paid = form.is_paid;
+      if (form.is_paid) p.price_inr = Number(form.price_inr) || 29;
+    }
     return p;
   };
 
@@ -316,6 +322,18 @@ export function ContentEditor({ id }: { id?: string }) {
             <Field id="seo-title" label="SEO title (optional)"><input id="seo-title" value={form.seo_title} onChange={(e) => set('seo_title', e.target.value)} disabled={!canEdit} /></Field>
             <Field id="seo-desc" label="SEO description (optional)"><textarea id="seo-desc" rows={2} value={form.seo_description} onChange={(e) => set('seo_description', e.target.value)} disabled={!canEdit} /></Field>
           </fieldset>
+
+          {can.chiefUp(user.role) && (
+            <fieldset className="group">
+              <legend>Paid reading</legend>
+              <label className="check"><input type="checkbox" checked={form.is_paid} onChange={(e) => set('is_paid', e.target.checked)} disabled={!canEdit} /> Readers pay to read the full text</label>
+              {form.is_paid && (
+                <Field id="price" label="Price (₹)" error={err('price_inr')} hint="Everyone can see the title, the excerpt and the opening lines. Do not put the whole piece in the excerpt.">
+                  <input id="price" type="number" inputMode="numeric" min={1} max={10000} step={1} value={form.price_inr} onChange={(e) => set('price_inr', e.target.value)} disabled={!canEdit} />
+                </Field>
+              )}
+            </fieldset>
+          )}
 
           {can.editorUp(user.role) && (
             <fieldset className="group">

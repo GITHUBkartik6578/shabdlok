@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { api, ApiError, type AuthorCard, type Card, type Paged } from '@/lib/api';
 import { formatDate, TYPE_LABEL, typeLabel, typeLetter } from '@/lib/format';
-import { AuthorLinks, Pagination } from '@/components/parts';
+import { AuthorLinks, Pagination, PaidTag } from '@/components/parts';
 import { GENRES } from '@/components/home/LiteraryCategories';
 import { ABOUT } from '@/content/pages';
 import { dev, EmptyBox, SearchIcon, SectionHead } from '@/components/page/Blocks';
@@ -123,6 +123,7 @@ export default async function SearchPage({
                             </p>
                             <h3><Link href={`/rachna/${r.slug}`}><Hit text={r.title} q={q} /></Link></h3>
                             <p className="kj-excerpt"><Hit text={r.excerpt} q={q} /></p>
+                            <PaidTag c={r} />
                           </div>
                         </li>
                       ))}

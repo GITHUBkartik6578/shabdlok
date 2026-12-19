@@ -1,5 +1,5 @@
 import 'server-only';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
 
@@ -14,6 +14,14 @@ export function clientAddress(h: Headers): string | undefined {
   return last && /^[0-9a-fA-F:.]{2,45}$/.test(last) ? last : undefined;
 }
 
+const READER_COOKIE = 'sl.reader';
+
+/** The reader's access code, if this browser has one. Checked for shape so nothing else can be smuggled into a header. */
+export async function readerCode(): Promise<string | null> {
+  const v = (await cookies()).get(READER_COOKIE)?.value;
+  return v && /^[A-Z0-9]{4}(-[A-Z0-9]{4}){3}$/.test(v) ? v : null;
+}
+
 export class ApiError extends Error {
   constructor(public status: number, public code: string) {
     super(`API ${status} ${code}`);
@@ -25,14 +33,19 @@ export class ApiError extends Error {
  * The visitor's address is forwarded so the API's per-IP rate limits apply to the visitor,
  * not to this server (the API runs with TRUST_PROXY=1 behind it; docs/deployment.md).
  */
-export async function api<T>(path: string): Promise<T> {
+export async function api<T>(path: string, opts: { asReader?: boolean } = {}): Promise<T> {
   const h = await headers();
   const fwd = clientAddress(h);
+  // Only the reading page asks as the reader, and only the reader cookie is passed on (never the admin session).
+  const code = opts.asReader ? await readerCode() : null;
+  const send: Record<string, string> = {};
+  if (fwd) send['x-forwarded-for'] = fwd;
+  if (code) send.cookie = `${READER_COOKIE}=${code}`;
   let res: Response;
   try {
     res = await fetch(`${API_URL}/api/v1${path}`, {
       cache: 'no-store',
-      headers: fwd ? { 'x-forwarded-for': fwd } : {},
+      headers: send,
     });
   } catch {
     throw new ApiError(503, 'unreachable');
@@ -48,9 +61,9 @@ export async function api<T>(path: string): Promise<T> {
 }
 
 /** Like api(), but a 404 becomes null so the page can call notFound() or try a redirect. */
-export async function apiOrNull<T>(path: string): Promise<T | null> {
+export async function apiOrNull<T>(path: string, opts: { asReader?: boolean } = {}): Promise<T | null> {
   try {
-    return await api<T>(path);
+    return await api<T>(path, opts);
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
@@ -61,9 +74,12 @@ export interface Cover { url: string; alt: string; credit: string | null; width:
 export interface AuthorRef { name: string; slug: string | null; role: string }
 export interface Card {
   slug: string; title: string; excerpt: string; type: string;
+  paid?: boolean; price_inr?: number | null;
   category: { slug: string; name: string } | null; authors: AuthorRef[]; cover: Cover | null; published_at: string | null;
 }
 export interface Full extends Card {
+  /** A paid work this visitor has not bought: `body` is only the free opening. */
+  locked?: boolean; read_minutes?: number;
   body: string; body_format: 'verse' | 'prose'; source_note: string | null; translator_note: string | null;
   seo_title: string | null; seo_description: string | null;
 }
