@@ -442,7 +442,7 @@
 .footer-logo .sl-logo { width: clamp(150px, 17vw, 195px); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--color-saffron-warm) 45%, transparent)); }
 .footer-brand { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; }
 .footer-brand > * { flex: 0 0 auto; }
-.footer-brand > .footer-logo, .footer-brand > .footer-tag, .footer-brand > .footer-motto { flex-basis: 100%; }
+.footer-brand > .footer-logo, .footer-brand > .footer-tag, .footer-brand > .footer-motto, .footer-brand > .footer-social { flex-basis: 100%; }
 .footer-brand p { margin: 0; max-width: 26em; }
 .footer-tag { margin-top: .6rem !important; font-size: 1.125rem; line-height: 1.8; color: var(--color-linen); }
 .footer-motto {
