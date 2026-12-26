@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { api, type IssueCard, type Paged } from '@/lib/api';
+import { api, apiOrNull, type Card, type IssueCard, type IssueFull, type Paged } from '@/lib/api';
 import { absUrl } from '@/lib/site';
 import { getSubmissionConfig } from '@/lib/submission';
 import { Pagination } from '@/components/parts';
@@ -8,6 +8,8 @@ import { Arrow, BookIcon } from '@/components/home/Ornament';
 import { dev, EmptyBox, InviteBand, SectionHead, SendIcon } from '@/components/page/Blocks';
 import { IssueCover } from '@/components/page/IssueCover';
 import { GoldBand, PageHero } from '@/components/page/PageHero';
+import { issueMagazine, previewMagazine } from '@/components/magazine3d/data';
+import { Magazine3D } from '@/components/magazine3d/Magazine3D';
 import { ShabdlokLogo } from '@/components/ShabdlokLogo';
 
 export const metadata: Metadata = {
@@ -28,6 +30,11 @@ export default async function MagazinePage({ searchParams }: { searchParams: Pro
   const [data, submit] = await Promise.all([api<Archive>(`/issues?${qs}`), getSubmissionConfig()]);
   const none = data.total === 0 && !data.current && !year;
   const cur = data.current && !year && page === 1 ? data.current : null;
+  // the 3D magazine: the current issue's own pages, or before the first issue a look inside with published works
+  const [curFull, recent] = await Promise.all([
+    cur ? apiOrNull<IssueFull>(`/issues/${encodeURIComponent(cur.slug)}`) : null,
+    none ? api<Paged<Card>>('/contents?page=1&page_size=8') : null,
+  ]);
 
   return (
     <>
@@ -50,19 +57,48 @@ export default async function MagazinePage({ searchParams }: { searchParams: Pro
       <GoldBand />
 
       {none ? (
-        <section className="pg-sec" aria-labelledby="kp-empty-h">
-          <div className="pg-wrap">
-            <div className="pg-empty" role="status">
-              <ShabdlokLogo scope="kp-empty" className="kp-empty-logo" />
-              <h2 id="kp-empty-h" className="pg-empty-title">पहला अंक जल्द आ रहा है</h2>
-              <p>अभी कोई अंक प्रकाशित नहीं हुआ है। तब तक शब्दलोक पर प्रकाशित साहित्य पढ़िए।</p>
-              <div className="cta-row"><Link className="cta-btn cta-primary" href="/sahitya">साहित्य पढ़ें</Link></div>
-            </div>
+        <Magazine3D
+          data={previewMagazine(recent?.items ?? [])} labelledBy="kp-empty-h"
+          copy={(
+            <>
+              <p className="pg-kick-line">ई-पत्रिका की झलक</p>
+              <h2 id="kp-empty-h" className="pg-h2">पहला अंक जल्द आ रहा है</h2>
+              <p className="kp-intro">अभी कोई अंक प्रकाशित नहीं हुआ है। तब तक शब्दलोक पर प्रकाशित साहित्य पढ़िए।</p>
+              <div className="cta-row"><Link className="cta-btn cta-gold" href="/sahitya">साहित्य पढ़ें</Link></div>
+            </>
+          )}
+        >
+          <div className="ip-cover ip-tone-0 ip-large" aria-hidden="true">
+            <ShabdlokLogo tone="light" scope="kp-empty" className="ip-logo" />
+            <span className="ip-foot"><span className="ip-title">ई-पत्रिका की झलक</span><span className="ip-num">पहला अंक जल्द</span></span>
           </div>
-        </section>
+        </Magazine3D>
       ) : (
         <>
-          {cur && (
+          {cur && curFull && (
+            <Magazine3D
+              data={issueMagazine(curFull)} labelledBy="kp-latest-h"
+              copy={(
+                <>
+                  <p className="pg-kick-line">नवीनतम अंक</p>
+                  <h2 id="kp-latest-h" className="pg-h2">{cur.title}</h2>
+                  <p className="kp-facts">
+                    <span>अंक {dev(cur.issue_number)}</span>
+                    {cur.volume && <><span aria-hidden="true">·</span><span>खंड {cur.volume}</span></>}
+                    <span aria-hidden="true">·</span><span>{cur.period_label}</span>
+                  </p>
+                  {cur.editorial_intro && <p className="kp-intro">{cur.editorial_intro}</p>}
+                  <div className="cta-row">
+                    <Link className="cta-btn cta-gold" href={`/e-patrika/${cur.slug}`}>अंक पढ़ें <Arrow /></Link>
+                    <Link className="cta-btn cta-light" href="/sampadkiya">संपादकीय</Link>
+                  </div>
+                </>
+              )}
+            >
+              <IssueCover i={cur} large priority />
+            </Magazine3D>
+          )}
+          {cur && !curFull && (
             <section className="pg-sec kp-latest-sec" aria-labelledby="kp-latest-h">
               <div className="pg-wrap kp-latest">
                 <Link href={`/e-patrika/${cur.slug}`} tabIndex={-1} aria-hidden="true" className="kp-cover-link">

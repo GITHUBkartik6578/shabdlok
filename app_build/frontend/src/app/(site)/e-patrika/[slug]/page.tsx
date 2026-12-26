@@ -10,6 +10,8 @@ import { Arrow, PenIcon } from '@/components/home/Ornament';
 import { dev, EmptyBox, InviteBand, ListIcon, SectionHead } from '@/components/page/Blocks';
 import { IssueCover } from '@/components/page/IssueCover';
 import { GoldBand, PageHero } from '@/components/page/PageHero';
+import { issueMagazine } from '@/components/magazine3d/data';
+import { Magazine3D } from '@/components/magazine3d/Magazine3D';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -62,12 +64,22 @@ export default async function IssuePage({ params }: { params: Promise<{ slug: st
       </PageHero>
       <GoldBand />
 
+      <Magazine3D
+        data={issueMagazine(issue)} labelledBy="ki-mag-h"
+        copy={(
+          <>
+            <p className="pg-kick-line">अंक {dev(issue.issue_number)} · {issue.period_label}</p>
+            <h2 id="ki-mag-h" className="pg-h2">पन्ने पलटकर देखिए</h2>
+            <p className="kp-intro">पत्रिका पर क्लिक कीजिए, वह खुल जाएगी। हर पन्ने की रचना का लिंक साथ में मिलेगा।</p>
+            {issue.cover?.credit && <p className="kp-facts">आवरण: {issue.cover.credit}</p>}
+          </>
+        )}
+      >
+        <IssueCover i={issue} large priority />
+      </Magazine3D>
+
       <section className="pg-sec" aria-labelledby="ki-intro-h">
-        <div className="pg-wrap ki-head">
-          <figure className="ki-figure">
-            <IssueCover i={issue} large priority />
-            {issue.cover?.credit && <figcaption>आवरण: {issue.cover.credit}</figcaption>}
-          </figure>
+        <div className="pg-wrap pg-narrow">
           <div>
             <p className="pg-kick-line">संपादक की ओर से</p>
             <h2 id="ki-intro-h" className="pg-h2">इस अंक के बारे में</h2>

@@ -4,6 +4,7 @@
 @import '../styles/pages.css';
 @import '../styles/site.css';
 @import '../styles/page-art.css';
+@import '../styles/magazine3d.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 

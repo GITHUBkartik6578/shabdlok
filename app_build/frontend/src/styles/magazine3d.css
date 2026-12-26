@@ -1,0 +1,60 @@
+/*
+ * The 3D magazine (components/magazine3d): a full-width evening scene. The scene keeps its size from the start, so
+ * nothing jumps when 3D arrives; until then, and whenever 3D is not suitable, the ordinary cover stands in it.
+ */
+.m3 {
+  position: relative; isolation: isolate; overflow: hidden; color: var(--color-linen);
+  background: radial-gradient(ellipse 60% 70% at 66% 42%, var(--color-wine-deep), transparent 100%), linear-gradient(180deg, var(--color-wine-dark), var(--color-wine-night) 75%);
+}
+.m3-stage { position: relative; height: clamp(33rem, 88vh, 54rem); }
+.m3-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.m3-canvas canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
+.m3-ready .m3-canvas { opacity: 1; }
+.m3:not(.m3-ready) .m3-canvas { pointer-events: none; }
+/* the darker edges of a cinema lens */
+.m3-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 82% at 50% 48%, transparent 55%, color-mix(in srgb, var(--color-night-sheet-deep) 72%, transparent)); }
+
+.m3-cover { position: absolute; inset: 9% 9% 15% 52%; display: grid; grid-template-rows: 100%; place-items: center; transition: opacity 1s ease; }
+.m3-cover .ip-cover { height: 100%; max-width: 100%; box-shadow: 0 34px 60px -18px color-mix(in srgb, black 75%, transparent); }
+.m3-cover .ip-photo { height: auto; max-height: 100%; width: min(22rem, 100%); }
+.m3-ready .m3-cover { opacity: 0; visibility: hidden; transition: opacity 1s ease, visibility 0s 1s; }
+
+.m3-copy {
+  position: absolute; z-index: 2; inset: 0 auto 0 0; width: min(46%, 44rem); display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 2rem 3rem 5rem max(var(--frame), calc((100vw - 1200px) / 2)); pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-wine-night) 88%, transparent), color-mix(in srgb, var(--color-wine-night) 45%, transparent) 42%, transparent 78%);
+  transition: opacity .8s ease 1s, transform .9s ease 1s, visibility 0s 1s; /* back only once the closing pages are out of the way */
+}
+.m3-copy a { pointer-events: auto; }
+.m3-copy .pg-h2 { color: var(--color-paper); text-shadow: 0 2px 22px color-mix(in srgb, black 60%, transparent); }
+.m3-copy .pg-kick-line { color: var(--color-gold-pale); }
+.m3-copy .kp-intro { color: var(--color-linen); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.m3-copy .kp-facts { color: var(--color-gold-light); }
+.m3-copy .cta-row { margin-top: 1.6rem; }
+
+.m3-foot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 1.4rem; display: grid; justify-items: center; gap: .7rem; pointer-events: none; }
+.m3-foot[hidden] { display: grid; visibility: hidden; }
+.m3-bar { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .35rem; border-radius: 999px; pointer-events: auto; background: color-mix(in srgb, var(--color-wine-night) 78%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold-pale) 45%, transparent), 0 14px 30px -12px black; }
+.m3-status { min-width: 7.5rem; text-align: center; font-weight: 700; color: var(--color-gold-light); }
+.m3-btn {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--color-wine-night);
+  background: linear-gradient(150deg, var(--color-gold-light), var(--color-gold-soft)); transition: transform .2s ease, opacity .2s ease;
+}
+.m3-btn:hover:not(:disabled) { transform: scale(1.07); }
+.m3-btn:disabled { opacity: .3; cursor: default; }
+.m3-btn svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.m3-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .7rem; padding-inline: 1rem; text-align: center; }
+.m3-links a, .m3-links span { padding: .2rem .95rem; border-radius: 999px; background: color-mix(in srgb, var(--color-wine-night) 78%, transparent); color: var(--color-linen); }
+.m3-links a { pointer-events: auto; font-weight: 700; color: var(--color-gold-light); text-decoration: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold-pale) 45%, transparent); }
+.m3-links a:hover, .m3-links a:focus-visible { background: var(--color-wine); color: var(--color-paper); }
+.m3 :focus-visible { outline-color: var(--color-gold-pale); }
+
+@media (min-width: 960px) {
+  .m3-open .m3-copy { opacity: 0; visibility: hidden; transform: translateX(-2.5rem); transition: opacity .6s ease, transform .9s ease, visibility 0s .6s; }
+}
+@media (max-width: 959px) {
+  .m3-copy { position: static; width: auto; padding: 2.6rem var(--frame) 1.8rem; background: none; }
+  .m3-stage { height: clamp(28rem, 78vh, 46rem); }
+  .m3-cover { inset: 6% 12% 24%; }
+}
+@media print { .m3 { display: none; } }
