@@ -53,6 +53,7 @@
 .ph-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; margin-top: 0.9rem; }
 .ph .ornament { margin-top: 0.5rem; }
 
+.gold-line { height: 4px; background: linear-gradient(90deg, var(--color-gold-soft), var(--color-gold-pale), var(--color-saffron-warm), var(--color-gold-pale), var(--color-gold-soft)); }
 .gold-band {
   height: 64px; background: linear-gradient(180deg, var(--color-wine-deep), var(--color-wine-dark));
   border-top: 4px solid var(--color-gold-soft); box-shadow: inset 0 6px 0 -3px var(--color-saffron-warm);

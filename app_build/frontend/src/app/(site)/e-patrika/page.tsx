@@ -54,7 +54,8 @@ export default async function MagazinePage({ searchParams }: { searchParams: Pro
           )}
         </div>
       </PageHero>
-      <GoldBand />
+      {/* the dark 3D scene follows directly, so only a thin gold edge instead of the wine band */}
+      {none || (cur && curFull) ? <div className="gold-line" aria-hidden="true" /> : <GoldBand />}
 
       {none ? (
         <Magazine3D
